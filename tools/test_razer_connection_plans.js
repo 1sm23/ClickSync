@@ -7,6 +7,8 @@ const runtimePath = path.join(__dirname, "..", "src", "core", "device_runtime.js
 const runtimeSource = fs.readFileSync(runtimePath, "utf8");
 
 const modelByPid = new Map([
+  [0x0090, "deathadder-v3-legacy-pid"],
+  [0x0092, "deathadder-v3-legacy-pid"],
   [0x00b3, "hyperpolling"],
   [0x00c0, "viper-v3"],
   [0x00c1, "viper-v3"],
@@ -129,6 +131,19 @@ function featureCollection(usagePage = 0xff00, usage = 0x01, reportId = 0) {
   assert.equal(result.connectionPlans[0].controlSummary.canTryFeatureReportZero, true);
 }
 
+for (const productId of [0x0090, 0x0092, 0x00b6, 0x00b7, 0x00c2, 0x00c3, 0x00c4]) {
+  const deathAdderV3 = device(productId, "DeathAdder V3 validation candidate", [
+    inputCollection(),
+  ]);
+  const result = runtime.resolveRazerConnectionPlans([deathAdderV3], {
+    primaryDevice: deathAdderV3,
+  });
+
+  assert.equal(result.connectionPlanError, null);
+  assert.equal(result.connectionPlans[0].controlSummary.hasFeatureReports, false);
+  assert.equal(result.connectionPlans[0].controlSummary.canTryFeatureReportZero, true);
+}
+
 {
   const inputOnly = device(0x00e5, "Viper V4", [inputCollection()]);
   const result = runtime.resolveRazerConnectionPlans([inputOnly], {
@@ -170,6 +185,11 @@ function featureCollection(usagePage = 0xff00, usage = 0x01, reportId = 0) {
     assert.equal(viperV4Filters[0].productId, 0x00e5);
     assert.equal("usagePage" in viperV4Filters[0], false);
     assert.equal(result.connectionPlanError, null);
+    const deathAdderV3ProFilters = requestedFilters.filter((filter) => (
+      filter.vendorId === 0x1532 && filter.productId === 0x0092
+    ));
+    assert.equal(deathAdderV3ProFilters.length, 1);
+    assert.equal("usagePage" in deathAdderV3ProFilters[0], false);
     console.log("Razer connection-plan tests passed");
   }).catch((error) => {
     console.error(error);

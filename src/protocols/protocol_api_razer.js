@@ -121,6 +121,8 @@
   }
 
   const PID = Object.freeze({
+    DEATHADDER_V3_WIRED: 0x0090,
+    DEATHADDER_V3_PRO_WIRELESS_LEGACY: 0x0092,
     HYPERPOLLING_WIRELESS_DONGLE: 0x00b3,
     DEATHADDER_V3_PRO_WIRED: 0x00b6,
     DEATHADDER_V3_PRO_WIRELESS: 0x00b7,
@@ -312,6 +314,8 @@
    * Razer PID capability matrix (single source of truth)
    *
    * pid     role      rid evt polling  battery  hyperIM  dynamic  tracking  angle  name
+   * 0x0090  body      00  00  legacy   Y        -        -        Y         -      DeathAdder V3 (Wired)
+   * 0x0092  dongle    00  00  legacy   Y        -        -        Y         -      DeathAdder V3 Pro (Wireless Legacy PID)
    * 0x00b3  sdongle   00  00  v2       Y        Y        -        Y         -      HyperPolling Wireless Dongle
    * 0x00b6  body      00  00  legacy   Y        -        -        Y         -      DeathAdder V3 Pro (Wired)
    * 0x00b7  dongle    00  00  legacy   Y        -        -        Y         -      DeathAdder V3 Pro (Wireless)
@@ -325,6 +329,18 @@
    * 0x00e6  dongle    00  05  v2       Y        -        Y        Y         Y      Viper V4 Pro (Wireless)
    */
   const PID_CAPABILITY_MATRIX = Object.freeze([
+    buildPidMatrixRow(PID.DEATHADDER_V3_WIRED, "Razer DeathAdder V3 (Wired)", {
+      modelKey: "deathadder_v3_legacy_pid",
+      transportRole: TRANSPORT_ROLE.BODY,
+      bodyPid: PID.DEATHADDER_V3_WIRED,
+      donglePid: PID.DEATHADDER_V3_PRO_WIRELESS_LEGACY,
+    }),
+    buildPidMatrixRow(PID.DEATHADDER_V3_PRO_WIRELESS_LEGACY, "Razer DeathAdder V3 Pro (Wireless Legacy PID)", {
+      modelKey: "deathadder_v3_legacy_pid",
+      transportRole: TRANSPORT_ROLE.DONGLE,
+      bodyPid: PID.DEATHADDER_V3_WIRED,
+      donglePid: PID.DEATHADDER_V3_PRO_WIRELESS_LEGACY,
+    }),
     buildPidMatrixRow(PID.HYPERPOLLING_WIRELESS_DONGLE, "Razer HyperPolling Wireless Dongle", {
       modelKey: "hyperpolling_wireless_dongle",
       transportRole: TRANSPORT_ROLE.STANDALONE_DONGLE,
